@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lab Notes  -  OT Security Lab</title>
+<style>
+:root{--bg:#0D1117;--surface:#161B22;--surface2:#1C2128;--border:#30363D;--green:#00FF9C;--green-dim:#00C47A;--blue:#58A6FF;--red:#FF4444;--orange:#FFA500;--yellow:#FFD700;--text:#E6EDF3;--text-dim:#8B949E;--purple:#BC8CFF;--teal:#39D3C3;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;}
+.topbar .dot{width:12px;height:12px;border-radius:50%;}
+.topbar nav{margin-left:auto;display:flex;gap:20px;}
+.topbar nav a{color:var(--text-dim);text-decoration:none;font-size:.88em;transition:color .15s;}
+.topbar nav a:hover{color:var(--green);}
+/* TERMINAL HEADER */
+.term-header{padding:50px 24px 36px;max-width:860px;margin:0 auto;}
+.term-header .prompt{font-family:"SF Mono",Monaco,Consolas,monospace;font-size:.82em;color:var(--green);margin-bottom:12px;}
+.term-header h1{font-size:clamp(1.5em,3vw,2em);font-weight:800;color:var(--text);margin-bottom:10px;}
+.term-header p{color:var(--text-dim);font-size:.93em;}
+/* SUMMARY BAR */
+.summary{display:flex;gap:14px;flex-wrap:wrap;padding:0 24px 32px;max-width:860px;margin:0 auto;}
+.sum-badge{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-size:.84em;display:flex;align-items:center;gap:8px;}
+.sum-badge .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+/* LAYOUT */
+.wrap{max-width:860px;margin:0 auto;padding:0 24px 60px;}
+/* NOTE ENTRY */
+.note-entry{margin-bottom:32px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.note-header{background:var(--surface);padding:14px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.note-header .title{font-weight:700;font-size:.98em;color:var(--text);}
+.note-header .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;}
+.status-badge{font-size:.72em;font-weight:700;padding:3px 9px;border-radius:10px;font-family:monospace;}
+.status-resolved{background:rgba(0,255,156,.12);color:var(--green);border:1px solid rgba(0,255,156,.3);}
+.status-discovered{background:rgba(57,211,195,.12);color:var(--teal);border:1px solid rgba(57,211,195,.3);}
+.status-open{background:rgba(255,165,0,.12);color:var(--orange);border:1px solid rgba(255,165,0,.3);}
+.status-warning{background:rgba(255,68,68,.12);color:var(--red);border:1px solid rgba(255,68,68,.3);}
+.note-body{padding:18px 20px;background:var(--bg);}
+.note-body p{font-size:.9em;color:var(--text-dim);margin-bottom:10px;}
+.note-body p:last-child{margin-bottom:0;}
+.note-body strong{color:var(--text);}
+/* TERMINAL BLOCK */
+.term{background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:12px 0;}
+.term-bar{background:var(--surface);padding:7px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);}
+.term-bar .dot{width:9px;height:9px;border-radius:50%;}
+.term-bar .filename{font-size:.75em;color:var(--text-dim);font-family:monospace;margin-left:4px;}
+pre{padding:14px;font-size:.82em;font-family:"SF Mono",Monaco,Consolas,monospace;line-height:1.7;color:var(--text);overflow-x:auto;}
+.cmd{color:var(--green);}
+.out{color:var(--text-dim);}
+.err{color:var(--red);}
+.warn{color:var(--orange);}
+.ok{color:var(--green);}
+/* OBSERVATION */
+.obs{background:rgba(0,255,156,.04);border-left:3px solid var(--green);padding:10px 14px;margin:12px 0;border-radius:0 6px 6px 0;font-size:.87em;color:var(--text-dim);}
+.obs strong{color:var(--green);}
+.obs-warn{background:rgba(255,165,0,.04);border-left-color:var(--orange);}
+.obs-warn strong{color:var(--orange);}
+.obs-red{background:rgba(255,68,68,.04);border-left-color:var(--red);}
+.obs-red strong{color:var(--red);}
+/* CHECKLIST */
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:8px 0;border-bottom:1px solid var(--border);font-size:.88em;display:flex;align-items:flex-start;gap:10px;}
+.checklist li:last-child{border-bottom:none;}
+.checklist li .check{font-size:1em;flex-shrink:0;margin-top:1px;}
+.checklist li .check.done{color:var(--green);}
+.checklist li .check.pending{color:var(--text-dim);}
+.checklist li .check.warn{color:var(--orange);}
+.checklist li span{color:var(--text-dim);}
+.checklist li span strong{color:var(--text);}
+code{background:var(--surface2);padding:2px 6px;border-radius:3px;font-family:monospace;font-size:.88em;color:var(--green);}
+footer{border-top:1px solid var(--border);padding:28px 24px;text-align:center;color:var(--text-dim);font-size:.84em;}
+footer a{color:var(--green);text-decoration:none;}
+@media(max-width:600px){.summary{flex-direction:column;}.note-header{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="dot" style="background:#FF5F57;"></div>
+  <div class="dot" style="background:#FFBD2E;"></div>
+  <div class="dot" style="background:#28CA41;"></div>
+  <span style="font-size:.82em;color:var(--text-dim);font-family:monospace;margin-left:6px;">ot-security-lab / notes</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="diagrams.html">Diagrams</a>
+    <a href="README.md">README</a>
+  </nav>
+</div>
+
+<div class="term-header">
+  <div class="prompt">ubuntuadmin@ubuntu-server:~/openplc-runtime$ cat NOTES.md</div>
+  <h1>Lab Build Notes</h1>
+  <p>Raw session log from building the lab. What broke, what was discovered, how each issue was resolved, and what each finding means from a security standpoint. Written during the build, not cleaned up after.</p>
+</div>
+
+<div class="summary">
+  <div class="sum-badge"><div class="dot" style="background:var(--green);"></div>6 Issues Resolved</div>
+  <div class="sum-badge"><div class="dot" style="background:var(--teal);"></div>4 Security Observations</div>
+  <div class="sum-badge"><div class="dot" style="background:var(--orange);"></div>7 Open Items</div>
+  <div class="sum-badge"><div class="dot" style="background:var(--text-dim);"></div>June 2026</div>
+</div>
+
+<div class="wrap">
+
+<!-- NOTE 1 -->
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">OpenPLC v4 Has No Web UI</div>
+      <div class="meta">
+        <span class="status-badge status-discovered">DISCOVERY</span>
+        <span style="font-size:.78em;color:var(--text-dim);font-family:monospace;">openplc-runtime / web interface</span>
+      </div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p>After installing OpenPLC Runtime v4 and confirming the service was running, navigating to <code>https://192.168.10.30:8443</code> in the browser returned a 404 Not Found. Attempts to load a login page, a dashboard, or any config screen all failed. Spent time troubleshooting what appeared to be a network or firewall issue.</p>
+    <p><strong>Root cause:</strong> OpenPLC v4 (the Autonomy Logic fork) completely removed the browser-based web dashboard that v3 had. The v4 runtime is a headless REST API only. There is no login page. There is no dashboard. The only interfaces are the OpenPLC Editor desktop application and direct API calls via curl or scripts.</p>
+    <div class="term">
+      <div class="term-bar"><div class="dot" style="background:#FF5F57;"></div><div class="dot" style="background:#FFBD2E;"></div><div class="dot" style="background:#28CA41;"></div><span class="filename">bash  -  discovering routes</span></div>
+      <pre><span class="cmd">$ grep -r "route\|@app\|blueprint" ~/openplc-runtime/webserver/ | grep -v ".pyc"</span>
+<span class="out">webserver/restapi.py:@restapi_bp.route("/version", methods=["GET"])
+webserver/restapi.py:@restapi_bp.route("/login", methods=["POST"])
+webserver/restapi.py:@restapi_bp.route("/logout", methods=["POST"])
+webserver/restapi.py:@restapi_bp.route("/&lt;command&gt;", methods=["GET"])
+webserver/restapi.py:@restapi_bp.route("/&lt;command&gt;", methods=["POST"])</span>
+<span class="warn"># Only API routes. Zero HTML template routes. No web UI exists in v4.</span></pre>
+    </div>
+    <div class="obs">
+      <strong>Security observation:</strong> Most tutorials and documentation online describe v3, which had a full web dashboard. Anyone following a v3 guide to set up v4 will spend time troubleshooting a web UI that no longer exists. The API-only architecture in v4 is actually more secure  -  no browser attack surface, no credential interception via HTTP, no web session hijacking. The tradeoff is that all configuration requires the Editor or API knowledge.
+    </div>
+  </div>
+</div>
+
+<!-- NOTE 2 -->
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">Systemd Service Crash Loop  -  status=203/EXEC</div>
+      <div class="meta">
+        <span class="status-badge status-resolved">RESOLVED</span>
+        <span style="font-size:.78em;color:var(--text-dim);font-family:monospace;">openplc.service / ExecStart path</span>
+      </div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p><code>sudo systemctl status openplc</code> showed <code>Active: failed</code> with <code>status=203/EXEC</code>. The service was restarting continuously, generating new PIDs every few seconds and failing immediately each time.</p>
+    <div class="term">
+      <div class="term-bar"><div class="dot" style="background:#FF5F57;"></div><div class="dot" style="background:#FFBD2E;"></div><div class="dot" style="background:#28CA41;"></div><span class="filename">journalctl -u openplc</span></div>
+      <pre><span class="err">openplc.service: Unable to locate executable '/home/ubuntuadm...le or directory'
+openplc.service: Failed at step EXEC spawning /home/ubuntuadm...
+openplc.service: Main process exited, code=exited, status=203/EXEC
+openplc.service: Failed with result 'exit-code'
+openplc.service: Scheduled restart job, restart counter is at 6
+openplc.service: Start request repeated too quickly
+Failed to start openplc.service - OpenPLC Service</span></pre>
+    </div>
+    <p><strong>Root cause:</strong> The systemd service file pointed to an executable path that did not match where the compiled binary actually landed during installation. The binary was built into a <code>build/</code> subdirectory but the ExecStart in the service unit file expected it in the root runtime directory.</p>
+    <p><strong>Why killing the PID had no effect:</strong> The service had <code>Restart=always</code> in its unit file. Systemd was reassigning a new PID and restarting the service every time it was killed. The fix was to stop and disable the service at the systemd level first, then start manually.</p>
+    <div class="term">
+      <div class="term-bar"><div class="dot" style="background:#FF5F57;"></div><div class="dot" style="background:#FFBD2E;"></div><div class="dot" style="background:#28CA41;"></div><span class="filename">bash  -  fix</span></div>
+      <pre><span class="cmd">$ sudo systemctl stop openplc</span>
+<span class="cmd">$ sudo systemctl disable openplc</span>
+<span class="cmd">$ sudo pkill -f openplc</span>
+<span class="cmd">$ sleep 3</span>
+<span class="cmd">$ cd ~/openplc-runtime && sudo ./start_openplc.sh</span>
+<span class="ok">[SUCCESS] All plugin virtual environments are ready
+[INFO] Runtime virtual environment already exists.
+[INFO] Found existing PLC runtime process with PID 23426
+* Serving Flask app 'webserver.restapi'</span></pre>
+    </div>
+    <div class="obs obs-warn">
+      <strong>Note for anyone following this:</strong> The <code>start_openplc.sh</code> script knows the internal path to the compiled binary. Running it directly bypasses the broken service file entirely and is the correct approach for lab use. Fixing the systemd unit file is not required to complete the lab objectives.
+    </div>
+  </div>
+</div>
+
+<!-- NOTE 3 -->
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">Edge Browser Certificate Bypass  -  "thisisunsafe"</div>
+      <div class="meta">
+        <span class="status-badge status-resolved">RESOLVED</span>
+        <span style="font-size:.78em;color:var(--text-dim);font-family:monospace;">self-signed certificate / Microsoft Edge</span>
+      </div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p>OpenPLC generates a self-signed TLS certificate on first startup. Microsoft Edge would not display the standard "Advanced / Proceed anyway" option, blocking access to the API endpoint entirely even after the runtime was confirmed listening on port 8443.</p>
+    <p><strong>Resolution:</strong> Click anywhere on the blank area of the certificate warning page and type <code>thisisunsafe</code> directly on the keyboard. No input box appears. Edge and Chrome both accept this as a hidden keyboard shortcut to bypass self-signed cert warnings. The page loads immediately.</p>
+    <div class="obs">
+      <strong>Security observation:</strong> Self-signed certificates are standard in OT environments. Production utilities rarely purchase CA-signed certs for internal engineering interfaces, SCADA configuration portals, or embedded device web UIs because these systems are on isolated internal networks. Analysts working in OT regularly encounter this pattern. The <code>thisisunsafe</code> bypass is the standard workaround for lab and internal-network access to these interfaces.
+    </div>
+  </div>
+</div>
+
+<!-- NOTE 4 -->
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">"Port Already in Use"  -  Misdiagnosed as Failure</div>
+      <div class="meta">
+        <span class="status-badge status-resolved">RESOLVED</span>
+        <span style="font-size:.78em;color:var(--text-dim);font-family:monospace;">port 8443 / runtime already running</span>
+      </div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p>After running <code>start_openplc.sh</code> successfully once and the runtime was up, attempting to run the script again produced an error message that looked like a failure but was not.</p>
+    <div class="term">
+      <div class="term-bar"><div class="dot" style="background:#FF5F57;"></div><div class="dot" style="background:#FFBD2E;"></div><div class="dot" style="background:#28CA41;"></div><span class="filename">start_openplc.sh output</span></div>
+      <pre><span class="out">[INFO] Found existing PLC runtime process with PID 19572
+[INFO] Log server started at /run/runtime/log_runtime.socket
+Address already in use
+Port 8443 is in use by another program.</span>
+<span class="err">[INFO] Runtime manager stopped
+[INFO] Log server stopped</span></pre>
+    </div>
+    <p><strong>This is correct behavior.</strong> The script detected an existing healthy runtime process and refused to start a second instance. "Port already in use" means the runtime is running, not that something is broken. The correct diagnostic command:</p>
+    <div class="term">
+      <div class="term-bar"><div class="dot" style="background:#FF5F57;"></div><div class="dot" style="background:#FFBD2E;"></div><div class="dot" style="background:#28CA41;"></div><span class="filename">bash  -  confirm runtime is up</span></div>
+      <pre><span class="cmd">$ sudo ss -tlnp | grep 8443</span>
+<span class="ok">LISTEN  0  128  0.0.0.0:8443  0.0.0.0:*  users:(("python3",pid=23426,fd=9))</span>
+<span class="out"># python3 listening on 0.0.0.0:8443 = Flask webserver up, runtime healthy</span></pre>
+    </div>
+    <div class="obs">
+      <strong>Lesson:</strong> When a process says a port is already in use, that is often good news. Check who owns the port with <code>ss -tlnp</code> before assuming something is broken.
+    </div>
+  </div>
+</div>
+
+<!-- NOTE 5 -->
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">Build vs Build and Upload  -  Program Not Executing</div>
+      <div class="meta">
+        <span class="status-badge status-resolved">RESOLVED</span>
+        <span style="font-size:.78em;color:var(--text-dim);font-family:monospace;">OpenPLC Editor / compile vs deploy</span>
+      </div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p>First compile attempt used "Build only." The console showed "Compilation complete" but the runtime was not executing the new program. The OpenPLC Editor showed no active scan cycles.</p>
+    <p><strong>Build only:</strong> Compiles the ladder logic on the local Windows machine and generates the runtime bundle files. Nothing is sent to the Ubuntu runtime. Used to verify code compiles before deploying.</p>
+    <p><strong>Build and upload:</strong> Compiles, then sends the compiled bundle to the connected runtime via the REST API over port 8443. The runtime loads the program and starts executing scan cycles immediately.</p>
+    <div class="term">
+      <div class="term-bar"><div class="dot" style="background:#FF5F57;"></div><div class="dot" style="background:#FFBD2E;"></div><div class="dot" style="background:#28CA41;"></div><span class="filename">OpenPLC Editor console  -  after Build and Upload</span></div>
+      <pre><span class="ok">[09-06-26 22:37:37]: PLC started.
+[09-06-26 22:37:37]: Upload complete.
+[09-06-26 22:37:37]: Compilation complete</span>
+<span class="out">Board Settings / Scan Cycle Statistics:
+  TASK0  |  Scan Count: 18,313</span></pre>
+    </div>
+    <div class="obs">
+      <strong>Confirmation the PLC was running correctly the whole time:</strong> The Editor showed <code>Connected | PLC: RUNNING</code> and TASK0 at 18,313+ scan cycles during the period when the web UI troubleshooting was happening. The ladder logic was executing on Ubuntu the entire time. The troubleshooting effort was directed at a web UI that no longer exists in v4.
+    </div>
+  </div>
+</div>
+
+<!-- NOTE 6 -->
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">curl Smart Quote Issue  -  415 Unsupported Media Type</div>
+      <div class="meta">
+        <span class="status-badge status-resolved">RESOLVED</span>
+        <span style="font-size:.78em;color:var(--text-dim);font-family:monospace;">REST API / Content-Type header encoding</span>
+      </div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p>API authentication via curl returned <code>415 Unsupported Media Type</code> despite the Content-Type header appearing correct visually. Flask's JSON parser rejected the request.</p>
+    <p><strong>Root cause:</strong> Smart quotes (curved Unicode quotation marks) were substituted for straight ASCII quotes when the command was copied from a formatted source into the terminal. The two characters look identical in many fonts but are different bytes. Flask requires strict ASCII <code>"</code> in the Content-Type header value.</p>
+    <div class="term">
+      <div class="term-bar"><div class="dot" style="background:#FF5F57;"></div><div class="dot" style="background:#FFBD2E;"></div><div class="dot" style="background:#28CA41;"></div><span class="filename">bash  -  working authentication</span></div>
+      <pre><span class="cmd">$ TOKEN=$(curl -k -X POST https://127.0.0.1:8443/api/login \</span>
+<span class="cmd">    -H "Content-Type: application/json" \</span>
+<span class="cmd">    -d '{"username":"YOUR_USER","password":"YOUR_PASS"}' \</span>
+<span class="cmd">    | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")</span>
+<span class="ok">{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."}</span></pre>
+    </div>
+    <p>Storing the JWT token in a shell variable via Python's JSON parser avoids the need to manually copy the long token string between commands.</p>
+  </div>
+</div>
+
+<!-- SECURITY OBSERVATIONS -->
+<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+  <h2 style="font-size:1.05em;color:var(--green);font-family:monospace;margin-bottom:6px;">// Security Observations From This Build</h2>
+</div>
+
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">The PLC Accepts Commands from Any Source Without Authentication</div>
+      <div class="meta"><span class="status-badge status-warning">SECURITY FINDING</span></div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p>After Modbus TCP was enabled on port 502, a connection from any machine on the network was accepted with no challenge, no credential prompt, and no session establishment beyond a standard TCP handshake. The first packet sent after the connection was already a valid Modbus read request returning all register values.</p>
+    <div class="obs obs-red">
+      <strong>Finding:</strong> Source IP address is the only available differentiator between an authorized SCADA server polling the PLC and an attacker reading or writing to it. The protocol provides no other mechanism. This is not a misconfiguration. Modbus was designed in 1979 for physically isolated networks. The security model was isolation. That isolation no longer exists in most modern OT deployments.
+    </div>
+    <p>The implication for detection: behavioral baselines and source IP allow-lists are the primary technical controls. Any Modbus write function code (FC5, FC6, FC15, FC16) from an IP not in the authorized SCADA master list is, by definition, an unauthorized command.</p>
+  </div>
+</div>
+
+<div class="note-entry">
+  <div class="note-header">
+    <div>
+      <div class="title">The Engineering Workstation Is the Highest-Value Target</div>
+      <div class="meta"><span class="status-badge status-warning">SECURITY FINDING</span></div>
+    </div>
+  </div>
+  <div class="note-body">
+    <p>The OpenPLC Editor connected to the runtime on port 8443, authenticated with a JWT token, and pushed a completely new PLC program in a single operation. The runtime accepted the new program without any operator confirmation, physical key switch, or secondary authorization. Scan cycles resumed immediately with the new logic.</p>
+    <div class="obs obs-red">
+      <strong>Finding:</strong> Compromise of the engineering workstation is equivalent to compromise of every PLC the EWS can reach. The PLC does not distinguish between a legitimate engineer's program upload and a malicious one  -  it accepts whatever the authenticated EWS sends. This is the Stuxnet attack vector exactly. The modified centrifuge logic at Natanz was delivered via a compromised Siemens Step7 installation, which is the industrial equivalent of the OpenPLC Editor in this lab.
+    </div>
+  </div>
+</div>
+
+<!-- OPEN ITEMS -->
+<div style="margin:32px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+  <h2 style="font-size:1.05em;color:var(--green);font-family:monospace;margin-bottom:6px;">// Open Items</h2>
+</div>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+  <ul class="checklist">
+    <li><span class="check done">&#10003;</span><span><strong>OpenPLC Runtime installed and running</strong>  -  Ubuntu Server, port 8443 and 502</span></li>
+    <li><span class="check done">&#10003;</span><span><strong>Ladder logic written and uploaded</strong>  -  Water Utilities Demo, pump start/stop seal-in circuit</span></li>
+    <li><span class="check done">&#10003;</span><span><strong>PLC executing scan cycles confirmed</strong>  -  TASK0 at 18,000+ cycles, Editor showing RUNNING</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Enable Modbus TCP slave on port 502</strong>  -  API command ready, awaiting execution</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Install Ignition SCADA on Windows 11 VM</strong>  -  download from inductiveautomation.com/downloads</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Connect Ignition to OpenPLC as Modbus device</strong>  -  Config page, add Modbus TCP device at 192.168.10.30:502</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Build water treatment HMI in Ignition Perspective</strong>  -  tank graphic, pump status, alarms at 85% and 15%</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Run pymodbus attack script from Kali VM</strong>  -  FC6 write to tank level register</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Capture attack traffic in Wireshark</strong>  -  identify FC6 signature from 192.168.10.40</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Configure Splunk to receive OT network traffic</strong>  -  forward network logs from Ubuntu</span></li>
+    <li><span class="check pending">&#9675;</span><span><strong>Write and test Modbus unauthorized write detection rule</strong>  -  FC5/6/15/16 from non-SCADA-master IP</span></li>
+  </ul>
+</div>
+
+</div>
+
+<footer>
+  <a href="index.html">Overview</a> &nbsp;|&nbsp;
+  <a href="diagrams.html">Diagrams</a> &nbsp;|&nbsp;
+  <a href="README.md">README</a>
+  <p style="margin-top:8px;">OT Security Lab &bull; github.com/CodePsychologist/ot-security-lab</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Diagrams  -  OT Security Lab</title>
+<style>
+:root{--bg:#0D1117;--surface:#161B22;--surface2:#1C2128;--border:#30363D;--green:#00FF9C;--green-dim:#00C47A;--blue:#58A6FF;--red:#FF4444;--orange:#FFA500;--yellow:#FFD700;--text:#E6EDF3;--text-dim:#8B949E;--purple:#BC8CFF;--teal:#39D3C3;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;}
+.topbar .dot{width:12px;height:12px;border-radius:50%;}
+.topbar nav{margin-left:auto;display:flex;gap:20px;}
+.topbar nav a{color:var(--text-dim);text-decoration:none;font-size:.88em;transition:color .15s;}
+.topbar nav a:hover{color:var(--green);}
+.hero{padding:50px 24px 40px;text-align:center;max-width:800px;margin:0 auto;}
+.hero h1{font-size:clamp(1.6em,3vw,2.2em);font-weight:800;margin-bottom:10px;color:var(--teal);}
+.hero p{color:var(--text-dim);font-size:.95em;}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px 60px;}
+.diagram-section{margin-bottom:60px;}
+.diagram-section h2{font-size:1.1em;color:var(--green);font-family:"SF Mono",Monaco,Consolas,monospace;margin-bottom:6px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.diagram-section .caption{color:var(--text-dim);font-size:.86em;margin-bottom:22px;}
+/* BOXES */
+.box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 18px;}
+.box-green{border-color:var(--green-dim);background:rgba(0,255,156,.05);}
+.box-red{border-color:var(--red);background:rgba(255,68,68,.06);}
+.box-blue{border-color:var(--blue);background:rgba(88,166,255,.06);}
+.box-purple{border-color:var(--purple);background:rgba(188,140,255,.06);}
+.box-teal{border-color:var(--teal);background:rgba(57,211,195,.06);}
+.box-orange{border-color:var(--orange);background:rgba(255,165,0,.06);}
+.box h3{font-size:.88em;font-weight:700;font-family:"SF Mono",Monaco,Consolas,monospace;margin-bottom:6px;}
+.box-green h3{color:var(--green);}
+.box-red h3{color:var(--red);}
+.box-blue h3{color:var(--blue);}
+.box-purple h3{color:var(--purple);}
+.box-teal h3{color:var(--teal);}
+.box-orange h3{color:var(--orange);}
+.box p,.box ul{font-size:.84em;color:var(--text-dim);}
+.box ul{padding-left:16px;}
+.box li{margin:2px 0;}
+/* ARROW */
+.arr-down{text-align:center;color:var(--text-dim);font-size:1.3em;line-height:1;margin:6px 0;}
+.arr-right{color:var(--text-dim);font-size:1.2em;margin:0 10px;}
+/* PURDUE STACK */
+.purdue-level{padding:14px 18px;margin:4px 0;border-radius:8px;border-left:4px solid;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;}
+.purdue-level .name{font-weight:700;font-size:.93em;}
+.purdue-level .desc{font-size:.8em;opacity:.8;margin-top:2px;}
+.purdue-level .badge{font-size:.76em;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:4px;font-family:monospace;text-align:right;white-space:nowrap;}
+.pl5{background:rgba(188,140,255,.08);border-color:var(--purple);color:var(--text);}
+.pl4{background:rgba(88,166,255,.08);border-color:var(--blue);color:var(--text);}
+.pidmz{background:rgba(255,68,68,.12);border-color:var(--red);color:var(--text);}
+.pl3{background:rgba(57,211,195,.08);border-color:var(--teal);color:var(--text);}
+.pl2{background:rgba(57,211,195,.1);border-color:var(--teal);color:var(--text);}
+.pl1{background:rgba(0,255,156,.1);border-color:var(--green);color:var(--text);}
+.pl0{background:rgba(0,255,156,.06);border-color:var(--green-dim);color:var(--text);}
+/* NETWORK TOPO */
+.topo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:center;}
+.topo-vm{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;}
+.topo-vm .vm-icon{font-size:2em;margin-bottom:8px;}
+.topo-vm .vm-name{font-weight:700;font-size:.92em;color:var(--text);}
+.topo-vm .vm-ip{font-family:monospace;font-size:.8em;color:var(--green);margin:3px 0;}
+.topo-vm .vm-role{font-size:.78em;color:var(--text-dim);}
+.topo-conn{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.topo-conn .line{width:2px;height:40px;background:var(--border);}
+.topo-conn .label{font-size:.72em;color:var(--text-dim);font-family:monospace;text-align:center;}
+/* SEQUENCE */
+.seq{position:relative;padding:20px 0;}
+.seq-actors{display:grid;gap:0;margin-bottom:0;}
+.seq-step{display:grid;align-items:start;gap:0;margin:0;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.seq-step:last-child{border-bottom:none;}
+.seq-step .actor{font-size:.78em;font-weight:700;font-family:monospace;padding:6px 10px;border-radius:5px;text-align:center;white-space:nowrap;}
+.seq-step .arrow-row{display:flex;align-items:center;gap:0;font-size:.8em;color:var(--text-dim);padding:4px 0;}
+.seq-step .msg{font-size:.83em;color:var(--text-dim);padding:0 12px;flex:1;}
+.seq-step .note{font-size:.78em;color:var(--orange);font-style:italic;padding:3px 12px;}
+/* CHAIN */
+.kill-chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;}
+.kc-step{padding:16px 12px;text-align:center;border-right:1px solid var(--border);position:relative;}
+.kc-step:last-child{border-right:none;}
+.kc-step .kc-icon{font-size:1.5em;margin-bottom:8px;}
+.kc-step .kc-tactic{font-size:.75em;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.kc-step .kc-tech{font-size:.72em;color:var(--text-dim);font-family:monospace;}
+/* FLOW */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:center;padding:20px 0;}
+.flow-node{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;text-align:center;min-width:120px;}
+.flow-node .fn-label{font-size:.8em;font-weight:700;color:var(--green);font-family:monospace;margin-bottom:4px;}
+.flow-node .fn-desc{font-size:.76em;color:var(--text-dim);}
+.flow-arrow{color:var(--text-dim);font-size:1.2em;flex-shrink:0;}
+/* PACKET */
+.packet{background:var(--surface2);border:1px solid var(--green-dim);border-radius:8px;overflow:hidden;font-family:monospace;font-size:.84em;}
+.packet-header{background:rgba(0,255,156,.08);padding:8px 16px;color:var(--green);font-size:.8em;border-bottom:1px solid var(--green-dim);}
+.packet-row{display:grid;grid-template-columns:180px 1fr 1fr;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.04);gap:12px;}
+.packet-row:last-child{border-bottom:none;}
+.packet-row.attack{background:rgba(255,68,68,.08);}
+.packet-row .field{color:var(--text-dim);}
+.packet-row .value{font-weight:700;color:var(--text);}
+.packet-row .note{color:var(--text-dim);font-size:.88em;}
+.packet-row.attack .value{color:var(--red);}
+/* COMPARISON */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.compare-col{border-radius:10px;overflow:hidden;}
+.compare-head{padding:12px 16px;font-weight:700;font-size:.9em;text-align:center;}
+.compare-row{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.85em;display:flex;align-items:flex-start;gap:8px;}
+.compare-row:last-child{border-bottom:none;}
+.compare-row::before{content:"";width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:6px;}
+/* DECISION TREE */
+.dtree{display:flex;flex-direction:column;align-items:center;gap:0;}
+.dt-node{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 20px;text-align:center;max-width:340px;font-size:.88em;}
+.dt-node.decision{border-color:var(--yellow);background:rgba(255,215,0,.06);}
+.dt-node.good{border-color:var(--green);background:rgba(0,255,156,.06);color:var(--green);}
+.dt-node.control{border-color:var(--blue);background:rgba(88,166,255,.06);}
+.dt-branches{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:700px;margin-top:8px;}
+.dt-branch{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.dt-branch .branch-label{font-size:.76em;color:var(--text-dim);font-family:monospace;}
+
+code{background:var(--surface2);padding:2px 6px;border-radius:3px;font-family:monospace;font-size:.88em;color:var(--green);}
+footer{border-top:1px solid var(--border);padding:28px 24px;text-align:center;color:var(--text-dim);font-size:.84em;}
+footer a{color:var(--green);text-decoration:none;}
+@media(max-width:640px){
+  .topo{grid-template-columns:1fr;}
+  .kill-chain{grid-template-columns:repeat(2,1fr);}
+  .compare{grid-template-columns:1fr;}
+  .purdue-level{grid-template-columns:1fr;}
+  .packet-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="dot" style="background:#FF5F57;"></div>
+  <div class="dot" style="background:#FFBD2E;"></div>
+  <div class="dot" style="background:#28CA41;"></div>
+  <span style="font-size:.82em;color:var(--text-dim);font-family:monospace;margin-left:6px;">ot-security-lab / diagrams</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="notes.html">Notes</a>
+    <a href="README.md">README</a>
+  </nav>
+</div>
+
+<div class="hero">
+  <h1>Architecture &amp; Attack Diagrams</h1>
+  <p>Visual reference for the lab network, Purdue model, attack chain, detection flow, and protocol structure.</p>
+</div>
+
+<div class="wrap">
+
+<!-- 1. NETWORK TOPOLOGY -->
+<div class="diagram-section" id="topology">
+  <h2>// 01  -  Lab Network Topology</h2>
+  <p class="caption">Three VMs on VMware Host-Only network 192.168.10.0/24. Intentionally flat to demonstrate why segmentation controls matter.</p>
+  <div class="topo">
+    <div class="topo-vm box-green">
+      <div class="vm-icon">🐧</div>
+      <div class="vm-name">Ubuntu Server</div>
+      <div class="vm-ip">192.168.10.30</div>
+      <div class="vm-role">OpenPLC Runtime v4<br>Modbus TCP :502<br>REST API :8443<br>Splunk Enterprise</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <div style="text-align:center;">
+        <div style="font-size:.72em;color:var(--green);font-family:monospace;">Port 8443</div>
+        <div style="font-size:.72em;color:var(--text-dim);font-family:monospace;">Program upload</div>
+        <div style="font-size:1.3em;color:var(--border);">&#8596;</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:.72em;color:var(--teal);font-family:monospace;">Port 502</div>
+        <div style="font-size:.72em;color:var(--text-dim);font-family:monospace;">Modbus TCP (SCADA poll)</div>
+        <div style="font-size:1.3em;color:var(--border);">&#8596;</div>
+      </div>
+      <div style="text-align:center;margin-top:10px;">
+        <div style="font-size:.72em;color:var(--red);font-family:monospace;">Port 502</div>
+        <div style="font-size:.72em;color:var(--text-dim);font-family:monospace;">Unauthorized write FC6</div>
+        <div style="font-size:1.3em;color:var(--red);">&#8594;</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="topo-vm box-blue">
+        <div class="vm-icon">🪟</div>
+        <div class="vm-name">Windows 11</div>
+        <div class="vm-ip">192.168.10.30</div>
+        <div class="vm-role">OpenPLC Editor (EWS)<br>Ignition SCADA<br>Ignition HMI<br>Ignition Historian</div>
+      </div>
+      <div class="topo-vm box-red">
+        <div class="vm-icon">🐉</div>
+        <div class="vm-name">Kali Linux</div>
+        <div class="vm-ip">192.168.10.40</div>
+        <div class="vm-role">pymodbus attack client<br>modbus-cli<br>Wireshark capture<br>Metasploit</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. PURDUE MODEL -->
+<div class="diagram-section" id="purdue">
+  <h2>// 02  -  Purdue Model: Lab Implementation</h2>
+  <p class="caption">The standard 5-level OT network reference architecture. This lab implements Levels 0 through 3. Each level in the real Utilities Kingston environment maps to the lab equivalent shown on the right.</p>
+  <div class="purdue-level pl5"><div><div class="name">Level 5  -  Enterprise Network</div><div class="desc">Corporate IT, internet, M365, email</div></div><div class="badge">Not in lab scope</div></div>
+  <div class="arr-down">&#8595;</div>
+  <div class="purdue-level pl4"><div><div class="name">Level 4  -  Business Network</div><div class="desc">Site IT at the plant building</div></div><div class="badge">Not in lab scope</div></div>
+  <div class="arr-down">&#8595;</div>
+  <div class="purdue-level pidmz"><div><div class="name">INDUSTRIAL DMZ  -  Security Boundary</div><div class="desc">Jump servers, historian replica, dual firewalls. Nothing crosses without inspection.</div></div><div class="badge">Simulated by VMware<br>network isolation</div></div>
+  <div class="arr-down">&#8595;</div>
+  <div class="purdue-level pl3"><div><div class="name">Level 3  -  Site Operations</div><div class="desc">Historian, Engineering Workstations</div></div><div class="badge">Ignition Historian<br>OpenPLC Editor (EWS)</div></div>
+  <div class="arr-down">&#8595;</div>
+  <div class="purdue-level pl2"><div><div class="name">Level 2  -  Supervisory Control</div><div class="desc">SCADA servers, HMI screens, operator view</div></div><div class="badge">Ignition SCADA<br>Perspective HMI</div></div>
+  <div class="arr-down">&#8595;</div>
+  <div class="purdue-level pl1"><div><div class="name">Level 1  -  Basic Control</div><div class="desc">PLCs, RTUs, IEDs. Direct control of physical equipment.</div></div><div class="badge">OpenPLC Runtime v4<br>Modbus TCP :502</div></div>
+  <div class="arr-down">&#8595;</div>
+  <div class="purdue-level pl0"><div><div class="name">Level 0  -  Physical Process</div><div class="desc">Pumps, valves, sensors, actuators. Real-world equipment.</div></div><div class="badge">Simulated in PLC<br>memory registers</div></div>
+</div>
+
+<!-- 3. OLDSMAR ATTACK SEQUENCE -->
+<div class="diagram-section" id="oldsmar">
+  <h2>// 03  -  Oldsmar Attack Reconstruction</h2>
+  <p class="caption">Full attack sequence from initial access to detection at the Oldsmar, Florida water treatment plant, February 2021. No automated alert fired at any stage.</p>
+  <div style="overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;font-size:.86em;">
+    <thead>
+      <tr style="background:var(--surface2);">
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-dim);width:100px;">Step</th>
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-dim);">Action</th>
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-dim);">Detail</th>
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-dim);">Alert Fired</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:10px 14px;color:var(--red);font-weight:700;font-family:monospace;">INITIAL ACCESS</td>
+        <td style="padding:10px 14px;color:var(--text);">Connect via TeamViewer</td>
+        <td style="padding:10px 14px;color:var(--text-dim);">Shared password, no MFA. Credential reportedly from a prior breach.</td>
+        <td style="padding:10px 14px;color:var(--red);">None</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:10px 14px;color:var(--orange);font-weight:700;font-family:monospace;">RECON</td>
+        <td style="padding:10px 14px;color:var(--text);">Browse HMI screens</td>
+        <td style="padding:10px 14px;color:var(--text-dim);">Operator-level access. Full process visibility. Identified chemical dosing controls.</td>
+        <td style="padding:10px 14px;color:var(--red);">None</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:10px 14px;color:var(--red);font-weight:700;font-family:monospace;">MANIPULATION</td>
+        <td style="padding:10px 14px;color:var(--text);">Change NaOH setpoint</td>
+        <td style="padding:10px 14px;color:var(--text-dim);">Raised sodium hydroxide from 100 ppm to 11,100 ppm via HMI input field. 110x increase.</td>
+        <td style="padding:10px 14px;color:var(--red);">None</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);background:rgba(0,255,156,.04);">
+        <td style="padding:10px 14px;color:var(--green);font-weight:700;font-family:monospace;">DETECTION</td>
+        <td style="padding:10px 14px;color:var(--text);">Operator sees cursor move</td>
+        <td style="padding:10px 14px;color:var(--text-dim);">On-shift operator visually noticed cursor moving without his input. Watched setpoint change. Reversed it manually.</td>
+        <td style="padding:10px 14px;color:var(--green);">Human only</td>
+      </tr>
+      <tr>
+        <td style="padding:10px 14px;color:var(--green);font-weight:700;font-family:monospace;">REMEDIATION</td>
+        <td style="padding:10px 14px;color:var(--text);">Setpoint reversed</td>
+        <td style="padding:10px 14px;color:var(--text-dim);">Operator manually restored setpoint to 100 ppm before water reached the distribution system.</td>
+        <td style="padding:10px 14px;color:var(--green);">N/A</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div style="margin-top:14px;background:rgba(255,68,68,.06);border:1px solid rgba(255,68,68,.3);border-radius:8px;padding:12px 16px;font-size:.85em;color:var(--text-dim);">
+    <span style="color:var(--red);font-weight:700;">GAP: </span>If the operator had stepped away from his workstation, no automated system would have detected or stopped this attack. This lab builds the alerting layer that was absent.
+  </div>
+</div>
+
+<!-- 4. LAB ATTACK FLOW -->
+<div class="diagram-section" id="attack-flow">
+  <h2>// 04  -  Lab Attack Flow (Kali to OpenPLC)</h2>
+  <p class="caption">Sequence of events when the simulated attack runs from the Kali VM against the OpenPLC runtime on Ubuntu. This mirrors the Oldsmar pattern at the protocol level.</p>
+  <div class="flow" style="flex-direction:column;gap:0;">
+    <div class="box box-blue" style="width:100%;max-width:600px;text-align:center;margin-bottom:0;">
+      <h3>Kali VM  -  192.168.10.40</h3>
+      <p>Runs attack_simulation.py using pymodbus library</p>
+    </div>
+    <div class="arr-down">&#8595; TCP SYN to 192.168.10.30:502</div>
+    <div class="box" style="width:100%;max-width:600px;text-align:center;border-color:var(--text-dim);">
+      <h3 style="color:var(--text-dim);">TCP Handshake</h3>
+      <p>PLC accepts connection. No challenge. No authentication. No credentials required.</p>
+    </div>
+    <div class="arr-down">&#8595; FC03 Read Holding Registers HR0-HR10</div>
+    <div class="box box-orange" style="width:100%;max-width:600px;text-align:center;">
+      <h3>Reconnaissance</h3>
+      <p>All register values returned: tank level, pump state, valve state, setpoints. Full process visibility.</p>
+    </div>
+    <div class="arr-down">&#8595; FC06 Write Register HR0 = 110</div>
+    <div class="box box-red" style="width:100%;max-width:600px;text-align:center;">
+      <h3>Setpoint Manipulation</h3>
+      <p>Tank level register overwritten to 110%. Ignition HMI CRITICAL alarm fires. Same mechanism as Oldsmar NaOH write.</p>
+    </div>
+    <div class="arr-down">&#8595; FC05 Write Coil C0 = TRUE</div>
+    <div class="box box-red" style="width:100%;max-width:600px;text-align:center;">
+      <h3>Forced Actuator State</h3>
+      <p>PUMP_MOTOR coil forced ON regardless of ladder logic state. Process control bypassed entirely.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:600px;margin-top:8px;">
+      <div class="box box-green" style="text-align:center;">
+        <h3>Splunk Alert</h3>
+        <p>FC6 from 192.168.10.40 detected. Source not in authorized SCADA master list. CRITICAL alert generated.</p>
+      </div>
+      <div class="box" style="text-align:center;border-color:var(--text-dim);">
+        <h3 style="color:var(--text-dim);">Without Detection</h3>
+        <p>Attack succeeds silently. No alert fires. Operator would need to notice HMI change visually, exactly like Oldsmar.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. MODBUS PACKET STRUCTURE -->
+<div class="diagram-section" id="modbus">
+  <h2>// 05  -  Modbus TCP Packet Structure</h2>
+  <p class="caption">The structure of a Modbus TCP Application Data Unit (ADU). Note the complete absence of any authentication or encryption field. This is not a configuration issue. The protocol was designed without security.</p>
+  <div class="packet">
+    <div class="packet-header">Modbus TCP ADU  -  FC06 Write Single Register (the attack packet)</div>
+    <div class="packet-row" style="background:var(--surface);color:var(--text-dim);font-size:.78em;">
+      <div>FIELD</div><div>VALUE (hex)</div><div>DESCRIPTION</div>
+    </div>
+    <div class="packet-row"><div class="field">Transaction ID</div><div class="value">00 01</div><div class="note">Request/response matching. Not security-related.</div></div>
+    <div class="packet-row"><div class="field">Protocol ID</div><div class="value">00 00</div><div class="note">Always 0x0000 for Modbus TCP</div></div>
+    <div class="packet-row"><div class="field">Length</div><div class="value">00 06</div><div class="note">Number of following bytes</div></div>
+    <div class="packet-row"><div class="field">Unit ID (Slave ID)</div><div class="value">01</div><div class="note">Target device on the Modbus network</div></div>
+    <div class="packet-row attack"><div class="field">Function Code</div><div class="value">06</div><div class="note" style="color:var(--red);">WRITE SINGLE REGISTER. This is the attack vector.</div></div>
+    <div class="packet-row attack"><div class="field">Register Address</div><div class="value">00 00</div><div class="note" style="color:var(--red);">Register 0 = TANK_LEVEL. Oldsmar: the NaOH dosing register.</div></div>
+    <div class="packet-row attack"><div class="field">Register Value</div><div class="value">00 6E</div><div class="note" style="color:var(--red);">110 decimal = 110%. Oldsmar: 11,100 ppm NaOH.</div></div>
+    <div style="padding:10px 16px;background:rgba(255,68,68,.08);font-size:.8em;color:var(--red);font-family:monospace;">
+      NO AUTHENTICATION FIELD. NO ENCRYPTION. NO SESSION TOKEN. NO SOURCE VALIDATION.
+      The PLC accepts this from any TCP client that can reach port 502.
+    </div>
+  </div>
+  <div style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+    <div class="box" style="text-align:center;font-family:monospace;">
+      <div style="color:var(--text-dim);font-size:.75em;">FC01</div>
+      <div style="font-size:.82em;color:var(--text);">Read Coils</div>
+    </div>
+    <div class="box" style="text-align:center;font-family:monospace;">
+      <div style="color:var(--text-dim);font-size:.75em;">FC03</div>
+      <div style="font-size:.82em;color:var(--text);">Read Holding Registers</div>
+    </div>
+    <div class="box box-red" style="text-align:center;font-family:monospace;">
+      <div style="color:var(--red);font-size:.75em;">FC05 &#9888;</div>
+      <div style="font-size:.82em;color:var(--text);">Write Single Coil</div>
+    </div>
+    <div class="box box-red" style="text-align:center;font-family:monospace;">
+      <div style="color:var(--red);font-size:.75em;">FC06 &#9888;</div>
+      <div style="font-size:.82em;color:var(--text);">Write Single Register</div>
+    </div>
+    <div class="box box-red" style="text-align:center;font-family:monospace;">
+      <div style="color:var(--red);font-size:.75em;">FC15 &#9888;</div>
+      <div style="font-size:.82em;color:var(--text);">Write Multiple Coils</div>
+    </div>
+    <div class="box box-red" style="text-align:center;font-family:monospace;">
+      <div style="color:var(--red);font-size:.75em;">FC16 &#9888;</div>
+      <div style="font-size:.82em;color:var(--text);">Write Multiple Registers</div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. DETECTION FLOW -->
+<div class="diagram-section" id="detection">
+  <h2>// 06  -  Detection Flow</h2>
+  <p class="caption">Passive monitoring pipeline from PLC traffic to analyst alert. No packets sent to OT devices at any stage.</p>
+  <div class="flow">
+    <div class="flow-node box-green"><div class="fn-label">OpenPLC</div><div class="fn-desc">Modbus TCP traffic on :502</div></div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-node"><div class="fn-label" style="color:var(--text-dim);">SPAN Port / TAP</div><div class="fn-desc">Passive mirror. Zero packets sent to PLC.</div></div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-node box-teal"><div class="fn-label">OT Monitor</div><div class="fn-desc">Dragos / Defender for IoT. Parses Modbus at L7.</div></div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-node box-purple"><div class="fn-label">Splunk SIEM</div><div class="fn-desc">Correlation. Behavioral baseline. Alerting.</div></div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-node box-orange"><div class="fn-label">Analyst</div><div class="fn-desc">CRITICAL: unauthorized write from 10.40</div></div>
+  </div>
+</div>
+
+<!-- 7. MITRE ATT&CK KILL CHAIN -->
+<div class="diagram-section" id="mitre">
+  <h2>// 07  -  MITRE ATT&amp;CK for ICS Kill Chain</h2>
+  <p class="caption">Mapping the lab attack to the MITRE ATT&amp;CK for ICS framework. The ICS extension goes beyond ATT&amp;CK Enterprise with tactics specific to industrial control system attacks.</p>
+  <div class="kill-chain" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+    <div class="kc-step" style="background:rgba(255,68,68,.08);">
+      <div class="kc-icon">&#128270;</div>
+      <div class="kc-tactic" style="color:var(--red);">Initial Access</div>
+      <div class="kc-tech">T0822<br>Remote Services</div>
+    </div>
+    <div class="kc-step" style="background:rgba(255,68,68,.08);">
+      <div class="kc-icon">&#128196;</div>
+      <div class="kc-tactic" style="color:var(--red);">Execution</div>
+      <div class="kc-tech">T0807<br>CLI Interface</div>
+    </div>
+    <div class="kc-step" style="background:rgba(255,100,0,.08);">
+      <div class="kc-icon">&#128274;</div>
+      <div class="kc-tactic" style="color:var(--orange);">Lateral Movement</div>
+      <div class="kc-tech">T0812<br>Default Credentials</div>
+    </div>
+    <div class="kc-step" style="background:rgba(255,100,0,.1);">
+      <div class="kc-icon">&#9881;</div>
+      <div class="kc-tactic" style="color:var(--orange);">Impair Process Control</div>
+      <div class="kc-tech">T0836<br>Modify Parameter</div>
+    </div>
+    <div class="kc-step" style="background:rgba(200,0,0,.12);">
+      <div class="kc-icon">&#128276;</div>
+      <div class="kc-tactic" style="color:var(--red);">Inhibit Response</div>
+      <div class="kc-tech">T0838<br>Modify Alarms</div>
+    </div>
+    <div class="kc-step" style="background:rgba(200,0,0,.15);">
+      <div class="kc-icon">&#128165;</div>
+      <div class="kc-tactic" style="color:var(--red);">Impact</div>
+      <div class="kc-tech">T0827<br>Loss of Control</div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. OT VS IT COMPARISON -->
+<div class="diagram-section" id="comparison">
+  <h2>// 08  -  OT vs IT Security: The Priority Difference</h2>
+  <p class="caption">The CIA triad that governs IT security does not translate directly to OT. The priority order reverses because OT systems control physical processes where downtime has immediate physical consequences.</p>
+  <div class="compare">
+    <div class="compare-col" style="border:1px solid var(--blue);border-radius:10px;overflow:hidden;">
+      <div class="compare-head" style="background:rgba(88,166,255,.1);color:var(--blue);">IT Security  -  CIA Order</div>
+      <div class="compare-row" style="background:rgba(88,166,255,.08);">
+        <span style="color:var(--blue);font-weight:800;margin-right:8px;">1.</span>
+        <div><strong style="color:var(--text);">Confidentiality</strong><br><span style="font-size:.84em;color:var(--text-dim);">Prevent unauthorized data access. A breach means data is exposed.</span></div>
+      </div>
+      <div class="compare-row">
+        <span style="color:var(--blue);font-weight:800;margin-right:8px;">2.</span>
+        <div><strong style="color:var(--text);">Integrity</strong><br><span style="font-size:.84em;color:var(--text-dim);">Prevent unauthorized modification of data.</span></div>
+      </div>
+      <div class="compare-row">
+        <span style="color:var(--blue);font-weight:800;margin-right:8px;">3.</span>
+        <div><strong style="color:var(--text);">Availability</strong><br><span style="font-size:.84em;color:var(--text-dim);">Keep systems running. Some downtime is acceptable.</span></div>
+      </div>
+    </div>
+    <div class="compare-col" style="border:1px solid var(--green);border-radius:10px;overflow:hidden;">
+      <div class="compare-head" style="background:rgba(0,255,156,.08);color:var(--green);">OT Security  -  AIC Order</div>
+      <div class="compare-row" style="background:rgba(0,255,156,.08);">
+        <span style="color:var(--green);font-weight:800;margin-right:8px;">1.</span>
+        <div><strong style="color:var(--text);">Availability</strong><br><span style="font-size:.84em;color:var(--text-dim);">Keep the process running. Downtime stops water, power, gas delivery.</span></div>
+      </div>
+      <div class="compare-row">
+        <span style="color:var(--green);font-weight:800;margin-right:8px;">2.</span>
+        <div><strong style="color:var(--text);">Integrity</strong><br><span style="font-size:.84em;color:var(--text-dim);">Prevent incorrect process states. Wrong data causes wrong physical action.</span></div>
+      </div>
+      <div class="compare-row">
+        <span style="color:var(--green);font-weight:800;margin-right:8px;">3.</span>
+        <div><strong style="color:var(--text);">Confidentiality</strong><br><span style="font-size:.84em;color:var(--text-dim);">Protect process data. Important, but not at the cost of uptime.</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:14px;background:rgba(0,255,156,.05);border:1px solid rgba(0,255,156,.2);border-radius:8px;padding:12px 16px;font-size:.85em;color:var(--text-dim);">
+    <span style="color:var(--green);font-weight:700;">Practical implication: </span>A security control that blocks a suspicious Modbus connection is correct IT behavior. The same control applied to an OT network might stop water treatment, cut power to a hospital, or depressurize a gas main. Every OT security decision starts with: will this interfere with the physical process?
+  </div>
+</div>
+
+<!-- 9. INDUSTRIAL DMZ -->
+<div class="diagram-section" id="idmz">
+  <h2>// 09  -  Industrial DMZ Reference Architecture</h2>
+  <p class="caption">The IDMZ is the security boundary between corporate IT (Levels 4-5) and operational OT (Levels 0-3). Nothing should connect directly between the two. All flows must pass through the IDMZ where they are brokered, logged, and inspected.</p>
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <div class="box box-blue"><h3>CORPORATE IT (Levels 4-5)</h3><p>Email, M365, billing systems, corporate laptops. Internet-connected. Regularly targeted by phishing, ransomware, credential theft.</p></div>
+    <div class="arr-down" style="color:var(--red);">&#8595; FIREWALL (default deny) &#8595;</div>
+    <div style="background:rgba(255,68,68,.08);border:2px solid var(--red);border-radius:10px;padding:18px;">
+      <div style="color:var(--red);font-weight:800;font-family:monospace;font-size:.9em;margin-bottom:14px;">INDUSTRIAL DMZ</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+        <div class="box" style="border-color:var(--text-dim);"><h3 style="color:var(--text-dim);">Jump Server</h3><p>All vendor/engineer remote access lands here first. MFA enforced. Sessions recorded.</p></div>
+        <div class="box" style="border-color:var(--text-dim);"><h3 style="color:var(--text-dim);">Historian Replica</h3><p>Read-only copy of OT process data. IT can query this without touching the production historian.</p></div>
+        <div class="box" style="border-color:var(--text-dim);"><h3 style="color:var(--text-dim);">Patch Repository</h3><p>OT-safe internal mirror of vendor patches. OT systems pull from here, not the internet.</p></div>
+        <div class="box" style="border-color:var(--text-dim);"><h3 style="color:var(--text-dim);">Dual Firewalls</h3><p>One on IT side, one on OT side. Default deny on both. Every permitted flow is documented.</p></div>
+      </div>
+    </div>
+    <div class="arr-down" style="color:var(--red);">&#8595; FIREWALL (default deny) &#8595;</div>
+    <div class="box box-green"><h3>OT NETWORK (Levels 0-3)</h3><p>SCADA servers, PLCs, RTUs, HMIs, Historian. Controls physical processes. Equipment lifespan 15-30 years. No patches available for many devices.</p></div>
+  </div>
+  <div style="margin-top:14px;background:rgba(255,68,68,.06);border:1px solid rgba(255,68,68,.2);border-radius:8px;padding:12px 16px;font-size:.85em;color:var(--text-dim);">
+    <span style="color:var(--red);font-weight:700;">Rule: </span>No direct connection between IT and OT. A compromised corporate email account at Level 5 should never have a network path to a water treatment PLC at Level 1. The IDMZ enforces this boundary. In this lab, it is simulated by VMware network isolation between VMs.
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <a href="index.html">Overview</a> &nbsp;|&nbsp;
+  <a href="notes.html">Lab Notes</a> &nbsp;|&nbsp;
+  <a href="README.md">README</a>
+  <p style="margin-top:8px;">OT Security Lab &bull; github.com/CodePsychologist/ot-security-lab</p>
+</footer>
+
+</body>
+</html>
